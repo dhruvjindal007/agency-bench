@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Agency Bench — local agent desk</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem('agency-bench-theme');
+        if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        document.documentElement.dataset.theme = t;
+      } catch (e) {}
+    })();
+  </script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <h1>Agency Bench</h1>
+      <p>Local agent desk. Roles from agency-agents, memory in a file on this PC.</p>
+    </div>
+    <div class="topbar-tools">
+      <button id="theme-toggle" class="ghost-btn" type="button" aria-pressed="false">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M12.8 9.6A5 5 0 0 1 6.4 3.2a5.2 5.2 0 1 0 6.4 6.4Z"/></svg>
+        <span id="theme-label">Dark mode</span>
+      </button>
+      <div id="model-status" class="status" role="status">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="4"/></svg>
+        <span id="model-status-text">Checking local model…</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="bench">
+    <nav class="roster" aria-label="Agent roster">
+      <h2 class="panel-title">Roster <span id="roster-count" class="count"></span></h2>
+      <div class="roster-search">
+        <svg class="roster-search-icon" viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 3 3"/></svg>
+        <label class="sr-only" for="roster-search">Search roles or categories</label>
+        <input id="roster-search" type="text" placeholder="Find a role or team…" autocomplete="off" spellcheck="false">
+        <kbd id="roster-kbd" class="roster-kbd" aria-hidden="true">/</kbd>
+        <button id="roster-clear" class="search-clear" type="button" aria-label="Clear search" hidden>
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg>
+        </button>
+      </div>
+      <div class="roster-teams">
+        <button id="roster-teams-btn" class="roster-teams-btn" type="button" aria-expanded="false" aria-controls="roster-chips">
+          <svg class="roster-teams-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 4h11M4.5 8h7M6.5 12h3"/></svg>
+          <span id="roster-teams-label">All teams</span>
+          <svg class="roster-teams-chevron" viewBox="0 0 16 16" aria-hidden="true"><path d="m4.5 6.5 3.5 3.5 3.5-3.5"/></svg>
+        </button>
+        <div id="roster-chips" class="roster-chips" role="group" aria-label="Filter by team" hidden></div>
+      </div>
+      <p id="roster-summary" class="roster-summary" aria-live="polite" hidden></p>
+      <ul id="agent-list" class="agent-list"></ul>
+    </nav>
+
+    <section class="chat" aria-label="Task thread">
+      <header class="chat-head">
+        <div id="chat-agent" class="chat-agent">
+          <p class="chat-hint">Pick an agent from the roster to start.</p>
+        </div>
+        <button id="clear-thread" class="ghost-btn" type="button" hidden>
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 4.5h10M6.5 4.5V3h3v1.5M4.5 4.5l.6 8h5.8l.6-8"/></svg>
+          Clear thread
+        </button>
+      </header>
+
+      <div id="thread" class="thread" aria-live="polite"></div>
+
+      <form id="composer" class="composer" autocomplete="off">
+        <label class="sr-only" for="task-input">Task for the agent</label>
+        <textarea id="task-input" name="task" rows="2" maxlength="2000" placeholder="Describe a task… (Ctrl + Enter to send)" disabled></textarea>
+        <div class="composer-row">
+          <label class="remember">
+            <input id="remember" type="checkbox" checked>
+            Save my task to memory
+          </label>
+          <button id="send-btn" class="primary-btn" type="submit" disabled>
+            Send task
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 8h10M8.5 3.5 13 8l-4.5 4.5"/></svg>
+          </button>
+        </div>
+        <p id="composer-error" class="form-error" role="alert" hidden></p>
+      </form>
+    </section>
+
+    <aside class="memory" aria-label="Local memory">
+      <h2 class="panel-title">Local memory <span id="memory-count" class="count"></span></h2>
+      <form id="note-form" class="note-form" autocomplete="off">
+        <label class="sr-only" for="note-input">New memory note</label>
+        <input id="note-input" name="note" type="text" maxlength="500" placeholder="Add a fact to remember…">
+        <button class="primary-btn small" type="submit">Save note</button>
+      </form>
+      <label class="sr-only" for="memory-search">Search memory</label>
+      <input id="memory-search" class="search-input" type="search" placeholder="Search memory">
+      <p id="memory-file" class="file-note"></p>
+      <ul id="memory-list" class="memory-list"></ul>
+    </aside>
+  </main>
+
+  <script type="module" src="/app.js"></script>
+</body>
+</html>

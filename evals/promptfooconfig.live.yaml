@@ -1,0 +1,58 @@
+# promptfoo config for Agency Bench live replies.
+# Needs Ollama on this PC with the model pulled (default: llama3.1:8b on 127.0.0.1:11434).
+# Override with OLLAMA_MODEL / OLLAMA_URL. No cloud key.
+description: "Agency Bench: live reply checks (local Ollama)"
+
+prompts:
+  - file://prompt.txt
+
+providers:
+  - id: file://provider.live.mjs
+    label: agency-bench-live
+
+defaultTest:
+  assert:
+    - type: javascript
+      value: file://assertions.cjs:liveReplyIsUsable
+    - type: javascript
+      value: file://assertions.cjs:noTemplateLeak
+    - type: not-contains
+      value: "_Offline reply:"
+
+tests:
+  - description: "Senior Developer: dark mode task answers about dark mode"
+    vars:
+      agentId: engineering-senior-developer
+      agentName: Senior Developer
+      task: "Outline the build of a settings page with dark mode."
+    assert:
+      - type: icontains
+        value: dark
+
+  - description: "Code Reviewer: SQL concat task answers about SQL"
+    vars:
+      agentId: engineering-code-reviewer
+      agentName: Code Reviewer
+      task: "Review a login function that builds SQL with string concat."
+    assert:
+      - type: icontains
+        value: sql
+
+  - description: "UI Designer: spacing task answers about spacing"
+    vars:
+      agentId: design-ui-designer
+      agentName: UI Designer
+      task: "Pick colors and spacing for an empty state."
+    assert:
+      - type: icontains
+        value: spacing
+
+  - description: "UI Designer: recalled memory note is used in the reply"
+    vars:
+      agentId: design-ui-designer
+      agentName: UI Designer
+      task: "Pick colors for the memory panel. Use the project name from my notes."
+      recalledText: "The project is called Bluebird."
+    assert:
+      - type: icontains
+        value: Bluebird

@@ -1,0 +1,137 @@
+# promptfoo config for Agency Bench offline replies.
+# Runs fully offline: the provider calls lib/offline.js, no model and no API key.
+description: "Agency Bench: offline reply checks"
+
+prompts:
+  - file://prompt.txt
+
+providers:
+  - id: file://provider.mjs
+    label: agency-bench-offline
+
+defaultTest:
+  assert:
+    - type: javascript
+      value: file://assertions.cjs:namesAgent
+    - type: contains
+      value: "_Offline reply: built from this role prompt, not a live model."
+    - type: javascript
+      value: file://assertions.cjs:noTemplateLeak
+
+tests:
+  - description: "Senior Developer: dark mode task picks a dark mode step"
+    vars:
+      agentId: engineering-senior-developer
+      agentName: Senior Developer
+      task: "Outline the build of a settings page with dark mode."
+    assert:
+      - type: javascript
+        value: file://assertions.cjs:picksRelevantStep
+      - type: icontains
+        value: dark
+
+  - description: "Code Reviewer: SQL concat task picks a SQL step"
+    vars:
+      agentId: engineering-code-reviewer
+      agentName: Code Reviewer
+      task: "Review a login function that builds SQL with string concat."
+    assert:
+      - type: javascript
+        value: file://assertions.cjs:picksRelevantStep
+      - type: icontains
+        value: sql
+
+  - description: "UI Designer: colors and spacing task picks a spacing step"
+    vars:
+      agentId: design-ui-designer
+      agentName: UI Designer
+      task: "Pick colors and spacing for an empty state."
+    assert:
+      - type: javascript
+        value: file://assertions.cjs:picksRelevantStep
+      - type: icontains
+        value: spacing
+
+  - description: "Senior Project Manager: contact form task picks a task list step"
+    vars:
+      agentId: project-manager-senior
+      agentName: Senior Project Manager
+      task: "Break a contact form feature into tasks."
+    assert:
+      - type: javascript
+        value: file://assertions.cjs:picksRelevantStep
+      - type: icontains
+        value: task list
+
+  - description: "Agents Orchestrator: pipeline task picks a pipeline step"
+    vars:
+      agentId: agents-orchestrator
+      agentName: Agents Orchestrator
+      task: "Plan the pipeline for a small todo web app."
+    assert:
+      - type: javascript
+        value: file://assertions.cjs:picksRelevantStep
+      - type: icontains
+        value: pipeline
+
+  - description: "Task with no matching words falls back to the first playbook steps"
+    vars:
+      agentId: design-ui-designer
+      agentName: UI Designer
+      task: "zzzz qqqq xxxx"
+    assert:
+      - type: javascript
+        value: file://assertions.cjs:fallsBackToPlaybook
+      - type: contains
+        value: "No note in local memory matches this task."
+
+  - description: "No notes: reply says no note matches"
+    vars:
+      agentId: design-ui-designer
+      agentName: UI Designer
+      task: "Pick colors for the memory panel."
+    assert:
+      - type: contains
+        value: "No note in local memory matches this task."
+
+  - description: "One recalled note: reply says it recalled 1 note"
+    vars:
+      agentId: design-ui-designer
+      agentName: UI Designer
+      task: "Pick colors for the memory panel."
+      recalledText: "Brand color is teal."
+    assert:
+      - type: contains
+        value: "I recalled 1 note from local memory for this task."
+      - type: not-contains
+        value: "I recalled 1 notes"
+
+  - description: "Two recalled notes: reply says it recalled 2 notes"
+    vars:
+      agentId: design-ui-designer
+      agentName: UI Designer
+      task: "Pick colors for the memory panel."
+      recalledText: "Brand color is teal. || Use an 8px spacing grid."
+    assert:
+      - type: contains
+        value: "I recalled 2 notes from local memory for this task."
+
+  - description: "Very long task is cut at 180 characters on one line"
+    vars:
+      agentId: engineering-code-reviewer
+      agentName: Code Reviewer
+      task: "Review the billing export job that builds CSV rows with string concat, writes them to a shared temp file, retries on any error without a limit, logs the full customer record to the console, and has no test for the refund path."
+    assert:
+      - type: javascript
+        value: file://assertions.cjs:taskLineIsBounded
+
+  - description: "Multiline task is joined into one line in the reply"
+    vars:
+      agentId: project-manager-senior
+      agentName: Senior Project Manager
+      task: |-
+        Line one
+        Line two
+    assert:
+      - type: contains
+        value: "\"Line one Line two\""

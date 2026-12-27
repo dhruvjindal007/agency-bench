@@ -1,0 +1,7 @@
+node_modules/
+.venv-ov/
+.openviking/
+data/
+*.log
+.DS_Store
+Thumbs.db

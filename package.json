@@ -1,0 +1,18 @@
+{
+  "name": "agency-bench",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Local agent workbench: role prompts from agency-agents, local memory file, offline replies.",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test",
+    "eval:offline": "promptfoo eval -c evals/promptfooconfig.yaml --no-cache --no-share",
+    "eval:live": "promptfoo eval -c evals/promptfooconfig.live.yaml --no-cache --no-share -j 1",
+    "viking": "node scripts/start-viking.mjs",
+    "viking:doctor": "node scripts/start-viking.mjs --doctor"
+  },
+  "devDependencies": {
+    "promptfoo": "^0.128.0"
+  }
+}
